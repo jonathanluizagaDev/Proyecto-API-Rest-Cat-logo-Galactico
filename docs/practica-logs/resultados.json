@@ -1,0 +1,180 @@
+{
+  "fecha": "2026-11-24T19:36:19.236993-04:00",
+  "casos": [
+    {
+      "titulo": "Autenticación para operar el catálogo",
+      "metodo": "POST",
+      "ruta": "/api/auth/login",
+      "estado": 200,
+      "cid": "464d76c6",
+      "respuesta": {
+        "token": "[OMITIDO]",
+        "expira": "2026-11-25T00:06:18.967783Z",
+        "nombre": "Estudiante Logs"
+      },
+      "autenticada": false,
+      "solicitud": "[Credenciales omitidas]",
+      "logs": [
+        "2026-11-24 19:36:18.967 INF cid=464d76c6 ip=::1 ua=[PracticaLogs-Galactico/1.0] huella=043f6ff30b93 Login correcto para el usuario 1",
+        "2026-11-24 19:36:18.968 INF cid=464d76c6 ip=::1 ua=[PracticaLogs-Galactico/1.0] huella=043f6ff30b93 POST /api/auth/login respondió 200 en 76 ms (usuario anonimo)"
+      ]
+    },
+    {
+      "titulo": "Creación de un planeta",
+      "metodo": "POST",
+      "ruta": "/api/planetas",
+      "estado": 201,
+      "cid": "5ba15fac",
+      "respuesta": {
+        "id": 1,
+        "nombre": "Planeta evidencia 1795563378970194000",
+        "sector": "Práctica de logs",
+        "clima": "Templado",
+        "nivelPeligro": 3
+      },
+      "autenticada": true,
+      "solicitud": {
+        "nombre": "Planeta evidencia 1795563378970194000",
+        "sector": "Práctica de logs",
+        "clima": "Templado",
+        "nivelPeligro": 3
+      },
+      "logs": [
+        "2026-11-24 19:36:19.019 INF cid=5ba15fac ip=::1 ua=[PracticaLogs-Galactico/1.0] huella=043f6ff30b93 POST /api/planetas respondió 201 en 47 ms (usuario 1)"
+      ]
+    },
+    {
+      "titulo": "Consulta del planeta creado",
+      "metodo": "GET",
+      "ruta": "/api/planetas/1",
+      "estado": 200,
+      "cid": "b66620a4",
+      "respuesta": {
+        "id": 1,
+        "nombre": "Planeta evidencia 1795563378970194000",
+        "sector": "Práctica de logs",
+        "clima": "Templado",
+        "nivelPeligro": 3
+      },
+      "autenticada": true,
+      "logs": [
+        "2026-11-24 19:36:19.031 INF cid=b66620a4 ip=::1 ua=[PracticaLogs-Galactico/1.0] huella=043f6ff30b93 GET /api/planetas/1 respondió 200 en 11 ms (usuario 1)"
+      ]
+    },
+    {
+      "titulo": "Rechazo de planeta duplicado",
+      "metodo": "POST",
+      "ruta": "/api/planetas",
+      "estado": 409,
+      "cid": "4bbb449b",
+      "respuesta": {
+        "error": "Planeta duplicado"
+      },
+      "autenticada": true,
+      "solicitud": {
+        "nombre": "Planeta evidencia 1795563378970194000",
+        "sector": "Práctica de logs",
+        "clima": "Templado",
+        "nivelPeligro": 3
+      },
+      "logs": [
+        "2026-11-24 19:36:19.036 INF cid=4bbb449b ip=::1 ua=[PracticaLogs-Galactico/1.0] huella=043f6ff30b93 POST /api/planetas respondió 409 en 3 ms (usuario 1)"
+      ]
+    },
+    {
+      "titulo": "Validación del nivel de peligro",
+      "metodo": "POST",
+      "ruta": "/api/planetas",
+      "estado": 400,
+      "cid": "3130c297",
+      "respuesta": {
+        "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+        "title": "One or more validation errors occurred.",
+        "status": 400,
+        "errors": {
+          "NivelPeligro": [
+            "The field NivelPeligro must be between 1 and 10."
+          ]
+        },
+        "traceId": "00-134a6b8b41cbecbc03e9cc3a576e5229-7362525afaac5b65-00"
+      },
+      "autenticada": true,
+      "solicitud": {
+        "nombre": "Planeta evidencia 1795563378970194000",
+        "sector": "Práctica de logs",
+        "clima": "Templado",
+        "nivelPeligro": 99
+      },
+      "logs": [
+        "2026-11-24 19:36:19.037 INF cid=3130c297 ip=::1 ua=[PracticaLogs-Galactico/1.0] huella=043f6ff30b93 POST /api/planetas respondió 400 en 0 ms (usuario 1)"
+      ]
+    },
+    {
+      "titulo": "Protección de una ruta del catálogo",
+      "metodo": "GET",
+      "ruta": "/api/planetas",
+      "estado": 401,
+      "cid": "8618d796",
+      "respuesta": null,
+      "autenticada": false,
+      "logs": [
+        "2026-11-24 19:36:19.038 INF cid=8618d796 ip=::1 ua=[PracticaLogs-Galactico/1.0] huella=043f6ff30b93 GET /api/planetas respondió 401 en 0 ms (usuario anonimo)"
+      ]
+    },
+    {
+      "titulo": "Consulta de personajes",
+      "metodo": "GET",
+      "ruta": "/api/personajes",
+      "estado": 200,
+      "cid": "bb0f5da4",
+      "respuesta": [],
+      "autenticada": true,
+      "logs": [
+        "2026-11-24 19:36:19.041 INF cid=bb0f5da4 ip=::1 ua=[PracticaLogs-Galactico/1.0] huella=043f6ff30b93 GET /api/personajes respondió 200 en 1 ms (usuario 1)"
+      ]
+    },
+    {
+      "titulo": "Ranking de poder",
+      "metodo": "GET",
+      "ruta": "/api/personajes/ranking?por=poder",
+      "estado": 200,
+      "cid": "cce7b887",
+      "respuesta": [],
+      "autenticada": true,
+      "logs": [
+        "2026-11-24 19:36:19.116 INF cid=cce7b887 ip=::1 ua=[PracticaLogs-Galactico/1.0] huella=043f6ff30b93 GET /api/personajes/ranking respondió 200 en 73 ms (usuario 1)"
+      ]
+    },
+    {
+      "titulo": "Estadísticas del planeta",
+      "metodo": "GET",
+      "ruta": "/api/planetas/1/estadisticas",
+      "estado": 200,
+      "cid": "10ffde3b",
+      "respuesta": {
+        "planeta": "Planeta evidencia 1795563378970194000",
+        "totalEventos": 0,
+        "batallasSimuladas": 0,
+        "fallecidos": 0,
+        "victorias": []
+      },
+      "autenticada": true,
+      "logs": [
+        "2026-11-24 19:36:19.169 WRN cid=10ffde3b ip=::1 ua=[PracticaLogs-Galactico/1.0] huella=043f6ff30b93 Compiling a query which loads related collections for more than one collection navigation, either via 'Include' or through projection, but no 'QuerySplittingBehavior' has been configured. By default, Entity Framework will use 'QuerySplittingBehavior.SingleQuery', which can potentially result in slow query performance. See https://go.microsoft.com/fwlink/?linkid=2134277 for more information. To identify the query that's triggering this warning call 'ConfigureWarnings(w => w.Throw(RelationalEventId.MultipleCollectionIncludeWarning))'.",
+        "2026-11-24 19:36:19.183 INF cid=10ffde3b ip=::1 ua=[PracticaLogs-Galactico/1.0] huella=043f6ff30b93 GET /api/planetas/1/estadisticas respondió 200 en 65 ms (usuario 1)"
+      ]
+    },
+    {
+      "titulo": "Eliminación del planeta temporal de prueba",
+      "metodo": "DELETE",
+      "ruta": "/api/planetas/1",
+      "estado": 204,
+      "cid": "01edeab2",
+      "respuesta": null,
+      "autenticada": true,
+      "logs": [
+        "2026-11-24 19:36:19.234 INF cid=01edeab2 ip=::1 ua=[PracticaLogs-Galactico/1.0] huella=043f6ff30b93 DELETE /api/planetas/1 respondió 204 en 50 ms (usuario 1)"
+      ]
+    }
+  ]
+}

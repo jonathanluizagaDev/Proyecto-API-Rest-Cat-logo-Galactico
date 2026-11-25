@@ -43,3 +43,15 @@ El 9 de noviembre de 2026 se comprobó localmente:
 ## Responsabilidad individual
 
 La IA se utilizó como asistente. El estudiante debe comprender el código, revisar los cambios antes de fusionarlos y poder explicar la arquitectura, las relaciones, la simulación, las migraciones y la protección de datos durante la defensa.
+
+## Preparación local del 10 de noviembre de 2026
+
+Se pidió a Codex clonar el repositorio, instalar dependencias y preparar MySQL en este equipo. Se creó una base local aislada, se configuraron la conexión y la clave AES en Secret Manager y se aplicaron las seis migraciones. Durante la instalación, NuGet advirtió sobre `MySqlConnector` 2.4.0; se aceptó actualizarlo a 2.6.1, la versión corregida indicada en el aviso de seguridad. Se verificó la compilación sin advertencias, el acceso a la API y la persistencia del correo cifrado y la contraseña con hash en MySQL.
+
+## Actividad de logs del 24 de noviembre de 2026
+
+Se solicitó adaptar el ejemplo BackofficeApi a la actividad de logs del docente. Codex incorporó Serilog, contexto de petición, correlación, manejo global de excepciones y autenticación JWT usando el correo cifrado existente. Se agregó un script para ejecutar las peticiones reales y generar evidencias sin guardar tokens ni contraseñas. La preparación usa MySQL nativo y MySQL Workbench por indicación del estudiante. Los resultados de ejecución constan en `docs/evidencias-logs/`.
+
+### Evidencias de la práctica galáctica
+
+Se leyó `Practica de logs.pdf` y se preparó un documento específico del Catálogo Galáctico, con diez peticiones HTTP reales verificadas por `scripts/practica_logs.py`. Se crearon evidencias en HTML, JSON y PDF en `docs/practica-logs/`, incluyendo fragmentos de la implementación existente y resultados de las rutas del catálogo. El planeta temporal creado por la prueba fue eliminado mediante la API al finalizar.

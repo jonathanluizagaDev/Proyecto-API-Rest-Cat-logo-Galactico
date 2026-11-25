@@ -1,6 +1,7 @@
 using CatalogoGalacticoWebApi.Services;
 using Microsoft.AspNetCore.Mvc;
 namespace CatalogoGalacticoWebApi.Controllers;
+[Microsoft.AspNetCore.Authorization.Authorize]
 [ApiController]
 public abstract class ApiControllerBase : ControllerBase
 {

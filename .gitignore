@@ -8,3 +8,5 @@ obj/
 appsettings.Local.json
 secrets.json
 .DS_Store
+
+logs/

@@ -52,7 +52,7 @@ Swagger: `http://localhost:5080/swagger` al ejecutar con `dotnet run --launch-pr
 - `GET, POST /api/planetas`; `GET, PUT, DELETE /api/planetas/{id}`; `GET /api/planetas/actividad`; `GET /api/planetas/{id}/eventos`
 - `POST /api/planetas/{id}/simular-invasion`; `GET /api/planetas/{id}/estadisticas`
 - `GET, POST /api/eventos`; `GET, PUT /api/eventos/{id}`; `GET /api/eventos/{id}/mvp`; `POST /api/eventos/{id}/simular`; `GET /api/eventos/{id}/resultado`; `GET /api/eventos/{id}/historial`
-- `POST /api/usuarios`; `GET /api/usuarios/{id}` (sin login ni JWT)
+- `POST /api/usuarios`; `GET /api/usuarios/{id}` (registro público; consulta autenticada)
 
 ## Relaciones y simulación
 
@@ -91,3 +91,34 @@ Comprobado el 9 de noviembre de 2026 con .NET SDK 10.0.403 y MySQL 8.4.9:
 - OpenAPI, Swagger y endpoints principales con respuesta HTTP 200.
 
 La advertencia `NU1900` puede aparecer cuando NuGet no logra consultar temporalmente su servicio de vulnerabilidades; no impide compilar ni ejecutar la API. Los datos creados durante las pruebas permanecen únicamente en la base MySQL local.
+
+## Actividad de clase: logs (24 de noviembre)
+
+Se adaptaron el contexto de petición y Serilog del ejemplo BackofficeApi. Cada petición genera `X-Correlation-Id` y un resumen con `cid`, `ip`, `ua`, `huella`, estado HTTP, duración y usuario. Los logs se escriben en consola y en `logs/catalogo-YYYYMMDD.log` con retención de 14 archivos diarios. La carpeta está excluida de Git. La huella es SHA-256 de `ip|ua`, truncada a 12 caracteres; no representa una identidad autenticada.
+
+El login `POST /api/auth/login` recibe `correo` y `contrasena`, verifica el hash y devuelve un JWT con caducidad. `GET /api/auth/yo` devuelve la identidad autenticada. Los controladores del catálogo ahora requieren token. El registro `POST /api/usuarios` continúa siendo público. No se agregaron roles; la actividad comprueba autenticación. El login admite cinco intentos por minuto por IP.
+
+Además de conexión y clave AES, configurar `Jwt:Clave` en Secret Manager con una clave aleatoria de al menos 32 bytes. No reutilizar la clave AES. Swagger permite autorizar con el token recibido del login.
+
+La actividad se puede repetir con `python3 scripts/verificar_logs.py`, definiendo `LOGS_CORREO` y `LOGS_CONTRASENA` en el entorno con un usuario registrado. El script verifica cuatro respuestas (200, 200, 401, 401), correlación, huella y usuario; genera `docs/evidencias-logs/EVIDENCIAS_LOGS.html` y `resultados.json`. No guarda el token ni la contraseña. Abrir el HTML en el navegador para revisar o imprimir a PDF.
+
+Para revisar la base desde MySQL Workbench, abrir `docs/CONSULTAS_WORKBENCH.sql`. Workbench es el cliente gráfico; el servidor MySQL nativo mantiene los datos. Los registros de peticiones se revisan en los archivos de logs.
+
+En este equipo se instaló MySQL 8.4.11 en `~/.local/opt/mysql-8.4.11-macos15-x86_64` y los datos están en `~/.local/var/catalogo-mysql`. El agente `~/Library/LaunchAgents/local.catalogo.mysql.plist` inicia el servidor al ingresar a macOS. La conexión de Workbench se llama **Catálogo Galáctico local**, usa `catalogo_app` y el puerto 3306; su contraseña se guardó en el llavero de macOS. La API usa esa misma conexión mediante Secret Manager. Esta base nativa es nueva; no se trasladaron datos del entorno anterior.
+
+La cuenta de prueba y su contraseña aleatoria se guardaron solamente en `~/.local/var/catalogo-mysql/actividad-logs.json` (archivo privado, fuera del repositorio). Para repetir la evidencia sin escribir credenciales en la terminal:
+
+```bash
+python3 - <<'PYTHON'
+import json, os, pathlib, subprocess
+cred = json.loads((pathlib.Path.home() / '.local/var/catalogo-mysql/actividad-logs.json').read_text())
+env = dict(os.environ, LOGS_CORREO=cred['correo'], LOGS_CONTRASENA=cred['contrasena'])
+subprocess.run(['python3', 'scripts/verificar_logs.py'], env=env, check=True)
+PYTHON
+```
+
+La evidencia entregable también está en `docs/evidencias-logs/EVIDENCIAS_LOGS.pdf`. Si se repite la actividad, el script actualiza HTML y JSON; volver a imprimir el HTML para actualizar el PDF.
+
+## Práctica de logs en el proyecto galáctico
+
+La consigna de `Practica de logs.pdf` se demuestra en `docs/practica-logs/PRACTICA_LOGS.pdf`, con diez peticiones reales sobre autenticación, planetas y personajes. Incluye creación y consulta de un planeta, duplicado 409, validación 400, acceso sin token 401, ranking, estadísticas y eliminación del planeta temporal. Cada respuesta se acompaña del log correlacionado. El script `python3 scripts/practica_logs.py` permite repetir la ejecución en este equipo; genera HTML y JSON. La implementación existente ya cubre estas rutas, por lo que esta práctica no requiere nuevos cambios al código de la API.

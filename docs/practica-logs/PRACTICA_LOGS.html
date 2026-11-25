@@ -1,0 +1,154 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><title>Práctica de logs — Catálogo Galáctico</title><style>@page{size:A4;margin:16mm}body{font:14px system-ui;color:#18253a;margin:30px auto;max-width:1050px}h1,h2,h3{color:#174b79}h1{font-size:30px}h2{margin-top:28px}h3{font-size:14px}pre{font:11px ui-monospace,monospace;background:#edf2f7;padding:12px;white-space:pre-wrap;overflow-wrap:anywhere}table{border-collapse:collapse;width:100%;font-size:11px}td,th{border:1px solid #ccd5e0;padding:7px;text-align:left}th{background:#e4eef8}.cover{padding:30px 0}.note{background:#eaf4ed;padding:14px}@media print{body{margin:0}section{break-before:page}h2,h3{break-after:avoid}pre{break-inside:avoid}table{font-size:9px}}</style>
+<div class="cover"><h1>Práctica de logs</h1><h2>Catálogo Galáctico — Tecnologías Web I</h2><p>Estudiante: Jonathan Luizaga</p><p>Fecha de ejecución: 2026-11-24T19:36:19.236993-04:00</p><h2>Consigna</h2><p>Implementar logs en el propio proyecto galáctico y elaborar un documento con evidencias de su funcionamiento, según Practica de logs.pdf.</p><h2>Implementación</h2><p>El proyecto utiliza ASP.NET Core .NET 10, Entity Framework Core y MySQL nativo 8.4.11. Serilog registra las peticiones en consola y en archivos diarios. MySQL Workbench se utiliza como cliente gráfico de la base. Se adaptó el contexto de petición del ejemplo BackofficeApi al Catálogo Galáctico.</p><p>El middleware cubre las rutas del proyecto: planetas, personajes, cartas, eventos y usuarios. JWT permite identificar al usuario autenticado. Las evidencias siguientes comprueban rutas de planetas, personajes y autenticación mediante peticiones HTTP reales ejecutadas por Python.</p><p>Cada resumen contiene cid, ip, ua, huella, método, ruta, estado HTTP, duración en milisegundos e identificador de usuario. El cid se devuelve además en la cabecera X-Correlation-Id. La huella es SHA-256 de ip|ua truncado a 12 caracteres y no constituye una autenticación.</p><p class="note">Las diez peticiones y sus verificaciones pasaron. Se creó un planeta temporal y se eliminó al finalizar. No se eliminaron registros ajenos a esta prueba. No se muestran contraseñas ni tokens.</p></div><h2>Resultados</h2><table><thead><tr><th>N.º</th><th>Caso</th><th>Ruta</th><th>HTTP</th><th>cid</th></tr></thead><tbody><tr><td>1</td><td>Autenticación para operar el catálogo</td><td>POST /api/auth/login</td><td>200</td><td>464d76c6</td></tr><tr><td>2</td><td>Creación de un planeta</td><td>POST /api/planetas</td><td>201</td><td>5ba15fac</td></tr><tr><td>3</td><td>Consulta del planeta creado</td><td>GET /api/planetas/1</td><td>200</td><td>b66620a4</td></tr><tr><td>4</td><td>Rechazo de planeta duplicado</td><td>POST /api/planetas</td><td>409</td><td>4bbb449b</td></tr><tr><td>5</td><td>Validación del nivel de peligro</td><td>POST /api/planetas</td><td>400</td><td>3130c297</td></tr><tr><td>6</td><td>Protección de una ruta del catálogo</td><td>GET /api/planetas</td><td>401</td><td>8618d796</td></tr><tr><td>7</td><td>Consulta de personajes</td><td>GET /api/personajes</td><td>200</td><td>bb0f5da4</td></tr><tr><td>8</td><td>Ranking de poder</td><td>GET /api/personajes/ranking?por=poder</td><td>200</td><td>cce7b887</td></tr><tr><td>9</td><td>Estadísticas del planeta</td><td>GET /api/planetas/1/estadisticas</td><td>200</td><td>10ffde3b</td></tr><tr><td>10</td><td>Eliminación del planeta temporal de prueba</td><td>DELETE /api/planetas/1</td><td>204</td><td>01edeab2</td></tr></tbody></table><section><h2>1. Autenticación para operar el catálogo</h2><p><code>POST /api/auth/login</code> — HTTP <b>200</b></p><h3>Solicitud</h3><pre>&quot;[Credenciales omitidas]&quot;</pre><h3>Respuesta real</h3><pre>{
+  &quot;token&quot;: &quot;[OMITIDO]&quot;,
+  &quot;expira&quot;: &quot;2026-11-25T00:06:18.967783Z&quot;,
+  &quot;nombre&quot;: &quot;Estudiante Logs&quot;
+}</pre><p>Cabecera <code>X-Correlation-Id: 464d76c6</code></p><h3>Log filtrado por ese cid</h3><pre>2026-11-24 19:36:18.967 INF cid=464d76c6 ip=::1 ua=[PracticaLogs-Galactico/1.0] huella=043f6ff30b93 Login correcto para el usuario 1
+2026-11-24 19:36:18.968 INF cid=464d76c6 ip=::1 ua=[PracticaLogs-Galactico/1.0] huella=043f6ff30b93 POST /api/auth/login respondió 200 en 76 ms (usuario anonimo)</pre></section><section><h2>2. Creación de un planeta</h2><p><code>POST /api/planetas</code> — HTTP <b>201</b></p><h3>Solicitud</h3><pre>{
+  &quot;nombre&quot;: &quot;Planeta evidencia 1795563378970194000&quot;,
+  &quot;sector&quot;: &quot;Práctica de logs&quot;,
+  &quot;clima&quot;: &quot;Templado&quot;,
+  &quot;nivelPeligro&quot;: 3
+}</pre><h3>Respuesta real</h3><pre>{
+  &quot;id&quot;: 1,
+  &quot;nombre&quot;: &quot;Planeta evidencia 1795563378970194000&quot;,
+  &quot;sector&quot;: &quot;Práctica de logs&quot;,
+  &quot;clima&quot;: &quot;Templado&quot;,
+  &quot;nivelPeligro&quot;: 3
+}</pre><p>Cabecera <code>X-Correlation-Id: 5ba15fac</code></p><h3>Log filtrado por ese cid</h3><pre>2026-11-24 19:36:19.019 INF cid=5ba15fac ip=::1 ua=[PracticaLogs-Galactico/1.0] huella=043f6ff30b93 POST /api/planetas respondió 201 en 47 ms (usuario 1)</pre></section><section><h2>3. Consulta del planeta creado</h2><p><code>GET /api/planetas/1</code> — HTTP <b>200</b></p><h3>Respuesta real</h3><pre>{
+  &quot;id&quot;: 1,
+  &quot;nombre&quot;: &quot;Planeta evidencia 1795563378970194000&quot;,
+  &quot;sector&quot;: &quot;Práctica de logs&quot;,
+  &quot;clima&quot;: &quot;Templado&quot;,
+  &quot;nivelPeligro&quot;: 3
+}</pre><p>Cabecera <code>X-Correlation-Id: b66620a4</code></p><h3>Log filtrado por ese cid</h3><pre>2026-11-24 19:36:19.031 INF cid=b66620a4 ip=::1 ua=[PracticaLogs-Galactico/1.0] huella=043f6ff30b93 GET /api/planetas/1 respondió 200 en 11 ms (usuario 1)</pre></section><section><h2>4. Rechazo de planeta duplicado</h2><p><code>POST /api/planetas</code> — HTTP <b>409</b></p><h3>Solicitud</h3><pre>{
+  &quot;nombre&quot;: &quot;Planeta evidencia 1795563378970194000&quot;,
+  &quot;sector&quot;: &quot;Práctica de logs&quot;,
+  &quot;clima&quot;: &quot;Templado&quot;,
+  &quot;nivelPeligro&quot;: 3
+}</pre><h3>Respuesta real</h3><pre>{
+  &quot;error&quot;: &quot;Planeta duplicado&quot;
+}</pre><p>Cabecera <code>X-Correlation-Id: 4bbb449b</code></p><h3>Log filtrado por ese cid</h3><pre>2026-11-24 19:36:19.036 INF cid=4bbb449b ip=::1 ua=[PracticaLogs-Galactico/1.0] huella=043f6ff30b93 POST /api/planetas respondió 409 en 3 ms (usuario 1)</pre></section><section><h2>5. Validación del nivel de peligro</h2><p><code>POST /api/planetas</code> — HTTP <b>400</b></p><h3>Solicitud</h3><pre>{
+  &quot;nombre&quot;: &quot;Planeta evidencia 1795563378970194000&quot;,
+  &quot;sector&quot;: &quot;Práctica de logs&quot;,
+  &quot;clima&quot;: &quot;Templado&quot;,
+  &quot;nivelPeligro&quot;: 99
+}</pre><h3>Respuesta real</h3><pre>{
+  &quot;type&quot;: &quot;https://tools.ietf.org/html/rfc9110#section-15.5.1&quot;,
+  &quot;title&quot;: &quot;One or more validation errors occurred.&quot;,
+  &quot;status&quot;: 400,
+  &quot;errors&quot;: {
+    &quot;NivelPeligro&quot;: [
+      &quot;The field NivelPeligro must be between 1 and 10.&quot;
+    ]
+  },
+  &quot;traceId&quot;: &quot;00-134a6b8b41cbecbc03e9cc3a576e5229-7362525afaac5b65-00&quot;
+}</pre><p>Cabecera <code>X-Correlation-Id: 3130c297</code></p><h3>Log filtrado por ese cid</h3><pre>2026-11-24 19:36:19.037 INF cid=3130c297 ip=::1 ua=[PracticaLogs-Galactico/1.0] huella=043f6ff30b93 POST /api/planetas respondió 400 en 0 ms (usuario 1)</pre></section><section><h2>6. Protección de una ruta del catálogo</h2><p><code>GET /api/planetas</code> — HTTP <b>401</b></p><h3>Respuesta real</h3><pre>null</pre><p>Cabecera <code>X-Correlation-Id: 8618d796</code></p><h3>Log filtrado por ese cid</h3><pre>2026-11-24 19:36:19.038 INF cid=8618d796 ip=::1 ua=[PracticaLogs-Galactico/1.0] huella=043f6ff30b93 GET /api/planetas respondió 401 en 0 ms (usuario anonimo)</pre></section><section><h2>7. Consulta de personajes</h2><p><code>GET /api/personajes</code> — HTTP <b>200</b></p><h3>Respuesta real</h3><pre>[]</pre><p>Cabecera <code>X-Correlation-Id: bb0f5da4</code></p><h3>Log filtrado por ese cid</h3><pre>2026-11-24 19:36:19.041 INF cid=bb0f5da4 ip=::1 ua=[PracticaLogs-Galactico/1.0] huella=043f6ff30b93 GET /api/personajes respondió 200 en 1 ms (usuario 1)</pre></section><section><h2>8. Ranking de poder</h2><p><code>GET /api/personajes/ranking?por=poder</code> — HTTP <b>200</b></p><h3>Respuesta real</h3><pre>[]</pre><p>Cabecera <code>X-Correlation-Id: cce7b887</code></p><h3>Log filtrado por ese cid</h3><pre>2026-11-24 19:36:19.116 INF cid=cce7b887 ip=::1 ua=[PracticaLogs-Galactico/1.0] huella=043f6ff30b93 GET /api/personajes/ranking respondió 200 en 73 ms (usuario 1)</pre></section><section><h2>9. Estadísticas del planeta</h2><p><code>GET /api/planetas/1/estadisticas</code> — HTTP <b>200</b></p><h3>Respuesta real</h3><pre>{
+  &quot;planeta&quot;: &quot;Planeta evidencia 1795563378970194000&quot;,
+  &quot;totalEventos&quot;: 0,
+  &quot;batallasSimuladas&quot;: 0,
+  &quot;fallecidos&quot;: 0,
+  &quot;victorias&quot;: []
+}</pre><p>Cabecera <code>X-Correlation-Id: 10ffde3b</code></p><h3>Log filtrado por ese cid</h3><pre>2026-11-24 19:36:19.169 WRN cid=10ffde3b ip=::1 ua=[PracticaLogs-Galactico/1.0] huella=043f6ff30b93 Compiling a query which loads related collections for more than one collection navigation, either via &#x27;Include&#x27; or through projection, but no &#x27;QuerySplittingBehavior&#x27; has been configured. By default, Entity Framework will use &#x27;QuerySplittingBehavior.SingleQuery&#x27;, which can potentially result in slow query performance. See https://go.microsoft.com/fwlink/?linkid=2134277 for more information. To identify the query that&#x27;s triggering this warning call &#x27;ConfigureWarnings(w =&gt; w.Throw(RelationalEventId.MultipleCollectionIncludeWarning))&#x27;.
+2026-11-24 19:36:19.183 INF cid=10ffde3b ip=::1 ua=[PracticaLogs-Galactico/1.0] huella=043f6ff30b93 GET /api/planetas/1/estadisticas respondió 200 en 65 ms (usuario 1)</pre></section><section><h2>10. Eliminación del planeta temporal de prueba</h2><p><code>DELETE /api/planetas/1</code> — HTTP <b>204</b></p><h3>Respuesta real</h3><pre>null</pre><p>Cabecera <code>X-Correlation-Id: 01edeab2</code></p><h3>Log filtrado por ese cid</h3><pre>2026-11-24 19:36:19.234 INF cid=01edeab2 ip=::1 ua=[PracticaLogs-Galactico/1.0] huella=043f6ff30b93 DELETE /api/planetas/1 respondió 204 en 50 ms (usuario 1)</pre></section><section><h2>Evidencia de implementación</h2><p>Fragmentos tomados del código y configuración locales usados en esta ejecución.</p><h3>Configuración Serilog (appsettings.json)</h3><pre>{
+  &quot;MinimumLevel&quot;: {
+    &quot;Default&quot;: &quot;Information&quot;,
+    &quot;Override&quot;: {
+      &quot;Microsoft&quot;: &quot;Warning&quot;,
+      &quot;System&quot;: &quot;Warning&quot;
+    }
+  },
+  &quot;WriteTo&quot;: [
+    {
+      &quot;Name&quot;: &quot;Console&quot;,
+      &quot;Args&quot;: {
+        &quot;outputTemplate&quot;: &quot;{Timestamp:yyyy-MM-dd HH:mm:ss.fff} {Level:u3} cid={CorrelationId} ip={ClientIp} ua=[{UserAgent}] huella={Huella} {Message:lj}{NewLine}{Exception}&quot;
+      }
+    },
+    {
+      &quot;Name&quot;: &quot;File&quot;,
+      &quot;Args&quot;: {
+        &quot;path&quot;: &quot;logs/catalogo-.log&quot;,
+        &quot;rollingInterval&quot;: &quot;Day&quot;,
+        &quot;retainedFileCountLimit&quot;: 14,
+        &quot;outputTemplate&quot;: &quot;{Timestamp:yyyy-MM-dd HH:mm:ss.fff} {Level:u3} cid={CorrelationId} ip={ClientIp} ua=[{UserAgent}] huella={Huella} {Message:lj}{NewLine}{Exception}&quot;
+      }
+    }
+  ]
+}</pre><h3>Orden del pipeline (Program.cs)</h3><pre>
+app.UseMiddleware&lt;ContextoPeticionMiddleware&gt;();
+app.UseExceptionHandler();
+if (app.Environment.IsDevelopment())
+{
+    app.MapOpenApi();
+    app.UseSwaggerUI(c =&gt; c.SwaggerEndpoint(&quot;/openapi/v1.json&quot;, &quot;Catálogo Galáctico&quot;));
+}
+app.UseRateLimiter();
+app.UseAuthentication();
+app.UseAuthorization();
+app.MapControllers();
+app.Run();
+</pre><h3>Contexto y resumen de petición (Middleware/ContextoPeticionMiddleware.cs)</h3><pre>using System.Diagnostics;
+using System.Security.Cryptography;
+using System.Text;
+using Serilog.Context;
+
+namespace CatalogoGalacticoWebApi.Middleware;
+
+public class ContextoPeticionMiddleware
+{
+    private const string CabeceraCorrelacion = &quot;X-Correlation-Id&quot;;
+    private readonly RequestDelegate _siguiente;
+    private readonly ILogger&lt;ContextoPeticionMiddleware&gt; _logger;
+
+    public ContextoPeticionMiddleware(RequestDelegate siguiente, ILogger&lt;ContextoPeticionMiddleware&gt; logger)
+    {
+        _siguiente = siguiente;
+        _logger = logger;
+    }
+
+    public async Task InvokeAsync(HttpContext contexto)
+    {
+        var correlationId = Guid.NewGuid().ToString(&quot;N&quot;)[..8];
+        contexto.Response.Headers[CabeceraCorrelacion] = correlationId;
+
+        var ip = contexto.Connection.RemoteIpAddress?.ToString() ?? &quot;desconocido&quot;;
+        var agente = new string(contexto.Request.Headers.UserAgent.ToString().Where(c =&gt; !char.IsControl(c)).ToArray());
+        if (agente.Length &gt; 200)
+        {
+            agente = agente[..200];
+        }
+        var huella = CalcularHuella(ip, agente);
+
+        using (LogContext.PushProperty(&quot;CorrelationId&quot;, correlationId))
+        using (LogContext.PushProperty(&quot;ClientIp&quot;, ip))
+        using (LogContext.PushProperty(&quot;UserAgent&quot;, agente))
+        using (LogContext.PushProperty(&quot;Huella&quot;, huella))
+        {
+            var reloj = Stopwatch.StartNew();
+            try
+            {
+                await _siguiente(contexto);
+            }
+            finally
+            {
+                reloj.Stop();
+                var usuario = contexto.User.FindFirst(&quot;sub&quot;)?.Value ?? &quot;anonimo&quot;;
+
+                _logger.LogInformation(
+                    &quot;{Metodo} {Ruta} respondió {Estado} en {DuracionMs} ms (usuario {UsuarioId})&quot;,
+                    contexto.Request.Method,
+                    contexto.Request.Path.Value,
+                    contexto.Response.StatusCode,
+                    reloj.ElapsedMilliseconds,
+                    usuario);
+            }
+        }
+    }
+
+    private static string CalcularHuella(string ip, string agente)
+    {
+        var bytes = SHA256.HashData(Encoding.UTF8.GetBytes($&quot;{ip}|{agente}&quot;));
+        return Convert.ToHexString(bytes)[..12].ToLowerInvariant();
+    }
+}</pre></section><section><h2>Cómo revisar y repetir</h2><p>1. Iniciar MySQL local y ejecutar dotnet run --launch-profile http desde el proyecto.</p><p>2. Abrir http://localhost:5080/swagger. Crear un usuario si fuera necesario, hacer login y pegar el token en Authorize.</p><p>3. Ejecutar las rutas del cuadro y comparar la cabecera X-Correlation-Id con el campo cid del archivo logs/catalogo-YYYYMMDD.log. En VS Code puede buscarse el cid con Cmd+F.</p><p>4. Para repetir las mismas verificaciones automáticas en este equipo, ejecutar python3 scripts/practica_logs.py. Utiliza las credenciales privadas del usuario de actividad guardadas fuera del repositorio.</p><p>5. Revisar docs/practica-logs/resultados.json y PRACTICA_LOGS.html. El PDF corresponde a la ejecución indicada en la portada; si se repite la prueba, volver a imprimir el HTML.</p><h2>Interpretación</h2><p>201 confirma que el planeta se guardó; 200 confirma consultas correctas; 409 identifica el duplicado; 400 evidencia una entrada fuera de rango; 401 corresponde al acceso sin token; 204 confirma la limpieza del planeta de prueba. Todas estas respuestas tienen un resumen correlacionado en el log. Los login añaden una línea sobre el resultado de autenticación.</p><p>El registro de peticiones se guarda en archivos, no en una tabla MySQL. Los errores de negocio conservan su estado HTTP en el resumen. No se provocaron fallos internos 500 ni se verificó rotación durante varios días.</p><p>Archivos relevantes: Program.cs, appsettings.json, Middleware/ContextoPeticionMiddleware.cs, Middleware/ManejadorGlobalExcepciones.cs y Services/AuthService.cs.</p></section></html>

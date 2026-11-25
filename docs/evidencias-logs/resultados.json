@@ -1,0 +1,57 @@
+{
+  "fecha": "2026-11-24T19:15:26.389812-04:00",
+  "api": "http://localhost:5080",
+  "casos": [
+    {
+      "metodo": "POST",
+      "ruta": "/api/auth/login",
+      "estado": 200,
+      "cid": "fa26720b",
+      "respuesta": {
+        "expira": "2026-11-24T23:45:26.18081Z",
+        "nombre": "Estudiante Logs",
+        "token": "[OMITIDO]"
+      },
+      "logs": [
+        "2026-11-24 19:15:26.186 INF cid=fa26720b ip=::1 ua=[ActividadLogs-CatalogoGalactico/1.0] huella=c3b2a0901a14 Login correcto para el usuario 1",
+        "2026-11-24 19:15:26.212 INF cid=fa26720b ip=::1 ua=[ActividadLogs-CatalogoGalactico/1.0] huella=c3b2a0901a14 POST /api/auth/login respondió 200 en 240 ms (usuario anonimo)"
+      ]
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/api/auth/yo",
+      "estado": 200,
+      "cid": "21a02ce3",
+      "respuesta": {
+        "id": "1",
+        "nombre": "Estudiante Logs"
+      },
+      "logs": [
+        "2026-11-24 19:15:26.274 INF cid=21a02ce3 ip=::1 ua=[ActividadLogs-CatalogoGalactico/1.0] huella=c3b2a0901a14 GET /api/auth/yo respondió 200 en 58 ms (usuario 1)"
+      ]
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/api/auth/yo",
+      "estado": 401,
+      "cid": "bc9b5671",
+      "respuesta": "",
+      "logs": [
+        "2026-11-24 19:15:26.280 INF cid=bc9b5671 ip=::1 ua=[ActividadLogs-CatalogoGalactico/1.0] huella=c3b2a0901a14 GET /api/auth/yo respondió 401 en 4 ms (usuario anonimo)"
+      ]
+    },
+    {
+      "metodo": "POST",
+      "ruta": "/api/auth/login",
+      "estado": 401,
+      "cid": "f6579415",
+      "respuesta": {
+        "mensaje": "Correo o contraseña incorrectos"
+      },
+      "logs": [
+        "2026-11-24 19:15:26.386 WRN cid=f6579415 ip=::1 ua=[ActividadLogs-CatalogoGalactico/1.0] huella=c3b2a0901a14 Login incorrecto: credenciales inválidas",
+        "2026-11-24 19:15:26.388 INF cid=f6579415 ip=::1 ua=[ActividadLogs-CatalogoGalactico/1.0] huella=c3b2a0901a14 POST /api/auth/login respondió 401 en 106 ms (usuario anonimo)"
+      ]
+    }
+  ]
+}

@@ -75,6 +75,7 @@ public class AppDbContext : DbContext
 
         modelBuilder.Entity<Usuario>(e =>
         {
+            e.Property(u => u.Rol).HasDefaultValue("Usuario");
             e.HasIndex(u => u.CorreoBusquedaHash).IsUnique();
             e.Property(u => u.CorreoBusquedaHash).IsRequired().HasMaxLength(64);
             e.Property(u => u.CorreoCifrado).IsRequired();

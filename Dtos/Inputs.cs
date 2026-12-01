@@ -27,6 +27,7 @@ public record InvasionInput([Required] string Nombre,
     [Required] string FaccionDefensora,
     [Required] List<int> ParticipanteIds);
 public record UsuarioInput([Required] string Nombre, [Required, EmailAddress] string Correo, [Required, MinLength(8)] string Contrasena);
+public record PerfilInput([Required, StringLength(120)] string Nombre);
 public record UsuarioResponse(int Id, string Nombre, string Correo);
 public record RankingResponse(int Posicion, int PersonajeId, string Nombre, int Poder);
 public record TotalFaccionResponse(string Faccion, int PoderBase, double Factor, double PoderFinal);

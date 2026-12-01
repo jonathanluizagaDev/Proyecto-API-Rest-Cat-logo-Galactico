@@ -16,10 +16,13 @@ public class PlanetasController(ICatalogoService service, ISimulacionService sim
         return x == null ? NotFound() : Ok(x);
     }
     [HttpPost]
+    [Microsoft.AspNetCore.Authorization.Authorize(Roles = "Administrador")]
     public async Task<IActionResult> Crear(PlanetaInput dto) => Enviar(await service.CrearPlaneta(dto));
     [HttpPut("{id:int}")]
+    [Microsoft.AspNetCore.Authorization.Authorize(Roles = "Administrador")]
     public async Task<IActionResult> Editar(int id, PlanetaInput dto) => Enviar(await service.EditarPlaneta(id, dto));
     [HttpDelete("{id:int}")]
+    [Microsoft.AspNetCore.Authorization.Authorize(Roles = "Administrador")]
     public async Task<IActionResult> Eliminar(int id)
     {
         var r = await service.EliminarPlaneta(id);
@@ -29,6 +32,7 @@ public class PlanetasController(ICatalogoService service, ISimulacionService sim
     public async Task<IActionResult> Eventos(int id) => await service.Planeta(id) == null ? NotFound()
                                                                                           : Ok(await service.EventosPlaneta(id));
     [HttpPost("{id:int}/simular-invasion")]
+    [Microsoft.AspNetCore.Authorization.Authorize(Roles = "Administrador")]
     public async Task<IActionResult> Invadir(int id, InvasionInput dto) => Enviar(await simulador.Invadir(id, dto));
     [HttpGet("{id:int}/estadisticas")]
     public async Task<IActionResult> Estadisticas(int id) => Enviar(await simulador.Estadisticas(id));

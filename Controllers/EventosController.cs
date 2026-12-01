@@ -14,12 +14,15 @@ public class EventosController(ICatalogoService service, ISimulacionService simu
         return e == null ? NotFound() : Ok(e);
     }
     [HttpPost]
+    [Microsoft.AspNetCore.Authorization.Authorize(Roles = "Administrador")]
     public async Task<IActionResult> Crear(EventoInput dto) => Enviar(await service.CrearEvento(dto));
     [HttpPut("{id:int}")]
+    [Microsoft.AspNetCore.Authorization.Authorize(Roles = "Administrador")]
     public async Task<IActionResult> Editar(int id, EventoInput dto) => Enviar(await service.EditarEvento(id, dto));
     [HttpGet("{id:int}/mvp")]
     public async Task<IActionResult> Mvp(int id) => Enviar(await service.Mvp(id));
     [HttpPost("{id:int}/simular")]
+    [Microsoft.AspNetCore.Authorization.Authorize(Roles = "Administrador")]
     public async Task<IActionResult> Simular(int id) => Enviar(await simulador.Simular(id));
     [HttpGet("{id:int}/resultado")]
     public async Task<IActionResult> Resultado(int id) => Enviar(await simulador.Resultado(id));

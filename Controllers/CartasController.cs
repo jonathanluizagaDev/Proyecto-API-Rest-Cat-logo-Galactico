@@ -14,10 +14,13 @@ public class CartasController(ICatalogoService service) : ApiControllerBase
         return x == null ? NotFound() : Ok(x);
     }
     [HttpPost]
+    [Microsoft.AspNetCore.Authorization.Authorize(Roles = "Administrador")]
     public async Task<IActionResult> Crear(CartaInput dto) => Enviar(await service.CrearCarta(dto));
     [HttpPut("{id:int}")]
+    [Microsoft.AspNetCore.Authorization.Authorize(Roles = "Administrador")]
     public async Task<IActionResult> Editar(int id, CartaInput dto) => Enviar(await service.EditarCarta(id, dto));
     [HttpDelete("{id:int}")]
+    [Microsoft.AspNetCore.Authorization.Authorize(Roles = "Administrador")]
     public async Task<IActionResult> Eliminar(int id)
     {
         var r = await service.EliminarCarta(id);

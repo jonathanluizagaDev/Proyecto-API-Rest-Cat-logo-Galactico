@@ -20,7 +20,8 @@ public class ContextoPeticionMiddleware
     public async Task InvokeAsync(HttpContext contexto)
     {
         var correlationId = Guid.NewGuid().ToString("N")[..8];
-        contexto.Response.Headers[CabeceraCorrelacion] = correlationId;
+        contexto.Items["CorrelationId"] = correlationId;
+        contexto.Response.OnStarting(() => { contexto.Response.Headers[CabeceraCorrelacion] = correlationId; return Task.CompletedTask; });
 
         var ip = contexto.Connection.RemoteIpAddress?.ToString() ?? "desconocido";
         var agente = new string(contexto.Request.Headers.UserAgent.ToString().Where(c => !char.IsControl(c)).ToArray());
@@ -45,7 +46,7 @@ public class ContextoPeticionMiddleware
                 reloj.Stop();
                 var usuario = contexto.User.FindFirst("sub")?.Value ?? "anonimo";
 
-                _logger.LogInformation(
+                _logger.Log(contexto.Response.StatusCode == 403 ? LogLevel.Warning : LogLevel.Information,
                     "{Metodo} {Ruta} respondió {Estado} en {DuracionMs} ms (usuario {UsuarioId})",
                     contexto.Request.Method,
                     contexto.Request.Path.Value,

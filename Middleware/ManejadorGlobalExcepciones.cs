@@ -1,11 +1,15 @@
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using MySqlConnector;
 
 namespace CatalogoGalacticoWebApi.Middleware;
 
 public class ManejadorGlobalExcepciones : IExceptionHandler
 {
+    // Código no estándar (lo usa Nginx) para "el cliente cerró la conexión"
+    private const int ClienteCerroPeticion = 499;
+
     private readonly ILogger<ManejadorGlobalExcepciones> _logger;
     private readonly IProblemDetailsService _problemas;
 
@@ -22,19 +26,27 @@ public class ManejadorGlobalExcepciones : IExceptionHandler
         Exception excepcion,
         CancellationToken cancelacion)
     {
-        _logger.LogError(
-            excepcion,
-            "Excepción no controlada en {Metodo} {Ruta}",
-            contexto.Request.Method,
-            contexto.Request.Path.Value);
+        // El cliente canceló la petición: no es un error del servidor, no hay a quién responder
+        if (excepcion is OperationCanceledException && contexto.RequestAborted.IsCancellationRequested)
+        {
+            _logger.LogInformation("Petición cancelada por el cliente en {Metodo} {Ruta}",
+                contexto.Request.Method, contexto.Request.Path.Value);
+            contexto.Response.StatusCode = ClienteCerroPeticion;
+            return true;
+        }
 
-        var estado = excepcion is DbUpdateException
-            ? StatusCodes.Status409Conflict
-            : StatusCodes.Status500InternalServerError;
+        var (estado, titulo) = Clasificar(excepcion);
 
-        var titulo = estado == StatusCodes.Status409Conflict
-            ? "No se pudo guardar: conflicto con datos existentes"
-            : "Ocurrió un error interno";
+        if (estado == StatusCodes.Status500InternalServerError)
+        {
+            _logger.LogError(excepcion, "Excepción no controlada en {Metodo} {Ruta}",
+                contexto.Request.Method, contexto.Request.Path.Value);
+        }
+        else
+        {
+            _logger.LogWarning("Conflicto al guardar en {Metodo} {Ruta}: {Detalle}",
+                contexto.Request.Method, contexto.Request.Path.Value, excepcion.InnerException?.Message ?? excepcion.Message);
+        }
 
         contexto.Response.StatusCode = estado;
 
@@ -45,8 +57,23 @@ public class ManejadorGlobalExcepciones : IExceptionHandler
             {
                 Status = estado,
                 Title = titulo,
-                Extensions = { ["correlationId"] = contexto.Response.Headers["X-Correlation-Id"].ToString() }
+                Extensions = { ["correlationId"] = contexto.Items["CorrelationId"]?.ToString() }
             }
         });
     }
+
+    // Solo algunos errores de base de datos son realmente un conflicto (409); el resto es un 500
+    private static (int Estado, string Titulo) Clasificar(Exception excepcion) => excepcion switch
+    {
+        DbUpdateConcurrencyException =>
+            (StatusCodes.Status409Conflict, "El registro fue modificado por otra persona; vuelve a cargarlo"),
+
+        DbUpdateException { InnerException: MySqlException { ErrorCode: MySqlErrorCode.DuplicateKeyEntry } } =>
+            (StatusCodes.Status409Conflict, "Ya existe un registro con esos datos"),
+
+        DbUpdateException { InnerException: MySqlException { ErrorCode: MySqlErrorCode.RowIsReferenced2 or MySqlErrorCode.NoReferencedRow2 } } =>
+            (StatusCodes.Status409Conflict, "El registro está relacionado con otros datos"),
+
+        _ => (StatusCodes.Status500InternalServerError, "Ocurrió un error interno")
+    };
 }

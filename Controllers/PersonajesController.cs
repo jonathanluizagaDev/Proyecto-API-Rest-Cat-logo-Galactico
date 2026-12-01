@@ -22,10 +22,13 @@ public class PersonajesController(ICatalogoService service) : ApiControllerBase
         return x == null ? NotFound() : Ok(x);
     }
     [HttpPost]
+    [Microsoft.AspNetCore.Authorization.Authorize(Roles = "Administrador")]
     public async Task<IActionResult> Crear(PersonajeInput dto) => Enviar(await service.CrearPersonaje(dto));
     [HttpPut("{id:int}")]
+    [Microsoft.AspNetCore.Authorization.Authorize(Roles = "Administrador")]
     public async Task<IActionResult> Editar(int id, PersonajeInput dto) => Enviar(await service.EditarPersonaje(id, dto));
     [HttpDelete("{id:int}")]
+    [Microsoft.AspNetCore.Authorization.Authorize(Roles = "Administrador")]
     public async Task<IActionResult> Eliminar(int id)
     {
         var r = await service.EliminarPersonaje(id);

@@ -10,3 +10,12 @@ secrets.json
 .DS_Store
 
 logs/
+
+!.env.example
+
+# Entregables y notas privados, separados del código publicado
+informe*
+CONTEXTO*.md
+HISTORIAL_GIT.bundle
+RECUPERAR_HISTORIAL.txt
+docs/ec4/

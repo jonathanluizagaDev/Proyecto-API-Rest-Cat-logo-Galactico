@@ -487,20 +487,38 @@ Planeta 1:N Evento; Personaje 1:0..1 Carta; Personaje N:M Evento mediante Partic
 Evento 1:N Simulación. Las simulaciones usan dos facciones, participantes vivos con
 carta, bono defensor de 5% por nivel de peligro, desempate determinista e historial
 independiente. Una transacción guarda resultados, bajas y estado del evento.
-## 9. Docker Hub y Render
+## 9. Docker Hub, Render y MySQL en Railway
 
 Imagen pública: `docker.io/luizagajonathan/catalogo-galactico:ec4`.
-Servicio: https://catalogo-galactico-jonathan.onrender.com/health
-Plan: Free. No se contrató MySQL ni discos de pago.
+API: https://catalogo-galactico-jonathan.onrender.com
+Salud: https://catalogo-galactico-jonathan.onrender.com/health
+MySQL 8.4.13: Railway, base `catalogo_ec4`, volumen persistente.
+Render continúa en Free. Railway usa el crédito Trial; no se activó un plan pagado.
+El Trial tiene duración/crédito limitados: comprobar Usage antes de la defensa.
 
-Se verificaron imagen pública linux/amd64, estado Live, /health 200 Healthy,
-ruta protegida 401 y CORS. Las evidencias de entrega se mantienen por separado del repositorio publicado.
-Free puede dormir y perder sus archivos locales.
+Se copió la estructura y los datos locales mediante un respaldo privado: siete
+usuarios y siete migraciones; conteos de todas las tablas iguales al origen al
+momento de copiar. El respaldo y las credenciales están fuera del repositorio.
+La copia local de Docker no se borró y no se sincroniza automáticamente con Railway.
 
-**Render no tiene MySQL conectado**: login y CRUD se demuestran localmente. El
-healthcheck comprueba vida del proceso, no conexión a la base. La ruta raíz puede
-responder 404. La guía corta, página 9, permite dejar la conexión pendiente si no
-hay base en nube; se siguió ese alcance y se documentó la limitación.
+Render se conecta al endpoint TCP público de Railway con `SslMode=Required`.
+Se creó `catalogo_api` con SELECT, INSERT, UPDATE y DELETE sobre esa base y
+REQUIRE SSL; la API no usa root. Se verificó cifrado TLS de la conexión.
+Se conservó en Render la clave AES/HMAC correspondiente a los datos copiados;
+una clave diferente impediría el login por huella y la lectura de correos.
+
+Pruebas reales desde Render: /health 200, login Usuario/Admin, consulta de perfil
+con correo descifrado, perfil ajeno 403, ruta administrativa 403/200, creación de
+planeta 201, consulta 200, comprobación directa de persistencia en MySQL remoto
+y eliminación del planeta temporal 204. Evidencias privadas de entrega:
+`docs/ec4/render-railway-integracion.json` y `docs/ec4/railway-migracion.json`.
+No contienen contraseñas ni tokens. No se publica el respaldo SQL.
+
+La raíz / puede dar 404: no es una página web; usar /health o los endpoints.
+Swagger sigue disponible en Development local (5080), no en Production de Render.
+Para llamar desde un navegador en otro origen debe configurarse CORS para ese
+origen. Tokens locales y de Render pueden tener firmas distintas: iniciar sesión
+contra el mismo servidor que se va a probar.
 
 Para publicar una versión nueva desde una cuenta autorizada de Docker Hub:
 
@@ -524,15 +542,23 @@ verificación de un nuevo despliegue desde el panel de Render.
 | Jwt__Emisor | CatalogoGalacticoWebApi |
 | Jwt__Audiencia | CatalogoGalacticoClientes |
 | Jwt__Clave | Secreto privado distinto del local, mínimo 32 bytes UTF-8 |
-| Cifrado__Clave | Secreto privado, 32 bytes en Base64 |
+| Cifrado__Clave | Clave original de los datos copiados, 32 bytes en Base64 |
 | Cors__Origenes__0 | http://localhost:5173 |
 | Database__AplicarMigraciones | false |
-| ConnectionStrings__DefaultConnection | Server=pendiente.invalid;Database=catalogo_ec4;User=pendiente;Password=pendiente;Connection Timeout=3 |
+| ConnectionStrings__DefaultConnection | Server=HOST_PUBLICO_RAILWAY;Port=PUERTO_TCP;Database=catalogo_ec4;User=catalogo_api;Password=SECRETO_PRIVADO;SslMode=Required |
 
-La última cadena es un marcador sin base real. La versión MySQL explícita evita
-conectarse al arrancar. `.env.render` se conserva en privado y está ignorado en Git;
-no se usa para el arranque local con Compose. Si se conecta MySQL real después,
-planificar migraciones/secretos con su proveedor sin cambiar claves de datos existentes.
+La cadena de la tabla es una plantilla sin secretos; Render tiene los valores reales.
+`Database__AplicarMigraciones=false` porque el respaldo ya incluye el esquema y
+las migraciones. La cuenta de aplicación no tiene permisos para alterar tablas.
+Para futuras migraciones utilizar una cuenta administrativa controlada.
+`.env.render` conserva la configuración privada y está ignorado en Git.
+
+En otra computadora, los pasos de Docker anteriores siguen creando una base local
+independiente. No copiar secretos de Railway al código para ejecutar localmente.
+Los archivos locales del contenedor Render Free no son persistentes; consultar
+sus logs de consola en el panel. MySQL Railway sí usa un volumen persistente.
+El crédito de Railway es limitado y no equivale a alojamiento gratuito permanente.
+
 No se dejaron endpoints de diagnóstico o de errores de prueba en producción.
 
 ## Alcance de verificación de estas instrucciones

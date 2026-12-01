@@ -10,6 +10,7 @@ for method,path,body in [('PUT','/api/usuarios/1',b'{"nombre":"No autorizado"}')
 states=[req('GET','/api/auth/yo')[0] for _ in range(65)]
 assert 429 in states and req('GET','/health')[0]==200
 out.append({'prueba':'Limite general en ráfaga; health exento','estados':states,'health':200})
-pathlib.Path('docs/ec4/pruebas-adicionales.json').write_text(json.dumps(out,indent=2))
-p=pathlib.Path('informe.md');t=p.read_text().replace('401*','401').replace('*Protección declarada; los 401 de estas rutas concretas se verificarán por separado.','Los 401 de estas rutas también se ejecutaron. Ráfaga general produjo 429 y health 200.\nLa prueba de BD detenida devolvió 500 ProblemDetails sin stack y el mismo cid en\ncabecera/cuerpo; detalle interno quedó en log. No se dejó endpoint de diagnóstico.');p.write_text(t)
+outdir = pathlib.Path('docs/ec4')
+outdir.mkdir(parents=True, exist_ok=True)
+(outdir / 'pruebas-adicionales.json').write_text(json.dumps(out, indent=2))
 print('401 adicionales, límite general y health correctos.')
